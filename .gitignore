@@ -1,0 +1,19 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Runtime data & logs
+data/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# macOS / OS
+.DS_Store
+.env

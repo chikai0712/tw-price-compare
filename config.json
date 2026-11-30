@@ -1,0 +1,13 @@
+{
+  "_说明": "commission_rates 是示例占位值（3%），请改成你在各联盟后台看到的实际分类费率。虾皮会直接用 API 返回的费率。",
+  "commission_rates": {
+    "PChome": 0.03,
+    "momo": 0.03,
+    "Yahoo": 0.03,
+    "Shopee": 0.03
+  },
+  "shopee": {
+    "app_id": "",
+    "secret": ""
+  }
+}
