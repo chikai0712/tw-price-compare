@@ -22,7 +22,7 @@ import pandas as pd
 import scrapers
 
 HERE = Path(__file__).parent
-PLATFORMS = ["PChome", "momo", "Yahoo", "Shopee"]
+PLATFORMS = ["PChome", "momo", "Yahoo", "ETMall", "Shopee"]
 
 
 # ================================================================ 抓取
@@ -31,6 +31,7 @@ def fetch_all(keyword, pages, cfg, only=None):
         "PChome": lambda: scrapers.search_pchome(keyword, pages),
         "momo": lambda: scrapers.search_momo(keyword, pages),
         "Yahoo": lambda: scrapers.search_yahoo(keyword, pages),
+        "ETMall": lambda: scrapers.search_etmall(keyword, pages),
         "Shopee": lambda: scrapers.search_shopee(
             keyword, cfg["shopee"].get("app_id"), cfg["shopee"].get("secret"), pages),
     }
@@ -271,7 +272,7 @@ def main():
     ap.add_argument("keywords", nargs="*", help="搜索关键字（繁体）")
     ap.add_argument("--keywords-file", help="关键字清单文件，一行一个（定时执行用 keywords.txt）")
     ap.add_argument("--pages", type=int, default=1, help="每个平台抓几页（默认 1）")
-    ap.add_argument("--platforms", nargs="*", help="只抓这些平台：pchome momo yahoo shopee")
+    ap.add_argument("--platforms", nargs="*", help="只抓这些平台：pchome momo yahoo etmall shopee")
     ap.add_argument("--no-ads", action="store_true", help="排除广告商品")
     ap.add_argument("--excel", action="store_true", help="另外输出 Excel 到 output/")
     ap.add_argument("--db", default=str(db.DB_PATH), help="SQLite 路径（默认 data/prices.db）")

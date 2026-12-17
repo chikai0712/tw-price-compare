@@ -1,13 +1,76 @@
 {
-  "_说明": "commission_rates 是示例占位值（3%），请改成你在各联盟后台看到的实际分类费率。虾皮会直接用 API 返回的费率。",
+  "_说明": "commission_rates 是示例占位值（3%），请改成你在各联盟后台看到的实际分类费率。API Key 请放在 .env，不要写进此档。",
   "commission_rates": {
     "PChome": 0.03,
     "momo": 0.03,
     "Yahoo": 0.03,
+    "ETMall": 0.03,
     "Shopee": 0.03
   },
   "shopee": {
     "app_id": "",
     "secret": ""
+  },
+  "ai": {
+    "provider": "auto",
+    "gemini_model": "gemini-2.5-flash",
+    "openai_model": "gpt-4o-mini",
+    "max_input_items": 150,
+    "target_pick_count": 28
+  },
+  "deal_sources": {
+    "ptt_lifeismoney": {
+      "enabled": true,
+      "pages": 3,
+      "fetch_body_top_n": 25,
+      "min_push": 5
+    },
+    "ptt_fastfood": {
+      "enabled": true,
+      "pages": 2,
+      "fetch_body_top_n": 8
+    },
+    "ptt_cvs": {
+      "enabled": true,
+      "pages": 2,
+      "fetch_body_top_n": 8
+    },
+    "pchome_onsale": {
+      "enabled": true,
+      "max_items": 45
+    },
+    "google_news_tw": {
+      "enabled": true,
+      "max_items": 40,
+      "queries": [
+        "買一送一 OR 第二杯 OR 優惠券 when:2d",
+        "特價 OR 下殺 OR 限時優惠 酷澎 OR 全聯 OR 7-11 OR 全家 when:2d",
+        "免費領 OR 點數 OR 週年慶 優惠 when:2d"
+      ]
+    },
+    "price_db_drops": {
+      "enabled": true,
+      "min_gap_pct": 12.0,
+      "max_items": 25
+    },
+    "inbox": {
+      "enabled": true,
+      "path": "data/inbox.txt"
+    }
+  },
+  "digest": {
+    "title": "省錢懶人包",
+    "brand_tag": "多平台 AI 情報整理",
+    "disclosure": "本頁記錄刊出時的價格與條件，部分連結含分潤。",
+    "public_base_url": ""
+  },
+  "affiliate": {
+    "_说明": "可使用 {url}（原始網址）或 {url_encoded}（URL 編碼後網址）作為佔位符；留空則保留原連結。",
+    "pchome": "",
+    "momo": "",
+    "yahoo": "",
+    "etmall": "",
+    "coupang": "",
+    "default": ""
   }
 }

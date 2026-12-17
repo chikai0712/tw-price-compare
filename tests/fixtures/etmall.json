@@ -1,0 +1,30 @@
+{
+  "SearchProductResult": {
+    "pageIndex": 0,
+    "pageSize": 48,
+    "totalPages": 1,
+    "totalProducts": 2,
+    "products": [
+      {
+        "id": 7580804,
+        "title": "小米 Xiaomi 智慧氣炸鍋 4.5L MAF10",
+        "finalPrice": 1899,
+        "marketingPrice": 2199,
+        "pageLink": "/i/7580804",
+        "imageUrl": "//media.etmall.com.tw/nximg/007580/7580804/7580804_xl.jpg",
+        "productTags": ["速"],
+        "advertisementId": null
+      },
+      {
+        "id": 7999001,
+        "title": "飛利浦 氣炸鍋 HD9252 4.1L",
+        "finalPrice": 3990,
+        "marketingPrice": 4990,
+        "pageLink": "/i/7999001",
+        "imageUrl": "//media.etmall.com.tw/nximg/007999/7999001/7999001_xl.jpg",
+        "productTags": [],
+        "advertisementId": "ad-1"
+      }
+    ]
+  }
+}

@@ -15,7 +15,13 @@ import db
 
 HERE = Path(__file__).parent
 # 颜色跟着平台走，不随筛选改变
-PLATFORM_COLORS = {"PChome": "#2a78d6", "momo": "#eb6834", "Yahoo": "#1baf7a", "Shopee": "#eda100"}
+PLATFORM_COLORS = {
+    "PChome": "#2a78d6",
+    "momo": "#eb6834",
+    "Yahoo": "#1baf7a",
+    "ETMall": "#d9387a",
+    "Shopee": "#eda100",
+}
 PLATFORMS = list(PLATFORM_COLORS)
 
 st.set_page_config(page_title="台湾电商比价看板", layout="wide")
@@ -100,7 +106,9 @@ c3.metric("价差 ≥ 15%", f"{int((result['价差%'] >= 15).sum()) if len(resul
 c4.metric("本次降价商品", f"{int((changes['变动'] < 0).sum())}")
 c5.metric("创历史新低", f"{int(changes['历史新低'].sum())}")
 
-tab1, tab2, tab3, tab4 = st.tabs(["价差排行", "价格走势", "降价 / 涨价", "哪个平台最常最便宜"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "价差排行", "价格走势", "降价 / 涨价", "哪个平台最常最便宜", "📰 每日懒人包",
+])
 
 # ------------------------------------------------------------------ 1. 价差排行
 with tab1:
@@ -205,3 +213,37 @@ with tab4:
         st.altair_chart((bar + text).properties(height=60 + 44 * len(cnt)).configure_view(strokeWidth=0),
                         use_container_width=True)
         st.dataframe(cnt[["平台", "次数"]], hide_index=True)
+
+# ------------------------------------------------------------------ 5. 每日懒人包
+with tab5:
+    digest_json = HERE / "data" / "latest_digest.json"
+    if not digest_json.exists():
+        st.info("尚未产生每日懒人包。请在终端机执行：\n\n`python daily_digest.py`")
+    else:
+        dg = json.loads(digest_json.read_text(encoding="utf-8"))
+        st.subheader(f"{dg.get('title', '省錢懶人包')} · {dg.get('issue_label', '')}")
+        st.caption(
+            f"資料區間：{dg.get('window_text', '')}　·　"
+            f"參考 {dg.get('raw_count', 0)} 則 → 收錄 {len(dg.get('items') or [])} 則　·　"
+            f"引擎：{dg.get('engine', '')} ({dg.get('model', '')})"
+        )
+        if dg.get("editor_note"):
+            st.info(dg["editor_note"])
+        stats = dg.get("source_stats") or {}
+        if stats:
+            cols_s = st.columns(min(6, len(stats)))
+            for idx_s, (k, v) in enumerate(stats.items()):
+                cols_s[idx_s % len(cols_s)].metric(k, f"{v} 則")
+        d_items = dg.get("items") or []
+        if d_items:
+            ddf = pd.DataFrame(d_items)
+            show_d = [c for c in ["category", "merchant", "title", "price_highlight", "original_price", "expiry", "source_platform", "conditions", "url"] if c in ddf.columns]
+            st.dataframe(
+                ddf[show_d],
+                hide_index=True,
+                use_container_width=True,
+                column_config={"url": st.column_config.LinkColumn("原連結", display_text="開啟")},
+            )
+        idx_html = HERE / "docs" / "index.html"
+        if idx_html.exists():
+            st.caption(f"手機版靜態特刊已輸出至：`{idx_html}`（可直接用瀏覽器開啟或推送上 GitHub Pages）")

@@ -1,63 +1,77 @@
-# 台湾电商比价 + 联盟佣金分析（原型）
+# 台灣多平台電商比價 ＋ AI 省錢懶人包引擎
 
-抓取 PChome、momo、Yahoo 购物中心和虾皮的搜索结果，自动比对跨平台的同一款商品，算出价差和预估佣金，最后输出 Excel。
+結合 **5 大電商跨平台比價（PChome / momo / Yahoo / ETMall / Shopee）** 與 **多平台省錢情報 AI 編輯（PTT 省錢・速食・超商板 ＋ PChome 限時瘋搶 ＋ 台灣媒體優惠快訊 ＋ 社群收件匣）**，自動透過 **Gemini API / OpenAI API** 去重篩選，產出高質感手機版「每日省錢懶人包」靜態特刊（可直接上 GitHub Pages）、聯盟自動轉鏈與每日 19:00 LINE / Threads 推播文案。
 
-## 快速开始（Mac，三步）
+---
+
+## 快速開始（Mac）
 
 ```bash
-mv ~/Downloads/tw-price-compare ~/tw-price-compare   # 放在家目录，不要放 文稿/桌面/下载
 cd ~/tw-price-compare
-bash setup_mac.sh            # 安装套件 + 设置每天 10:17 自动抓取 + 先抓一次
-source .venv/bin/activate && streamlit run dashboard.py   # 打开看板 http://localhost:8501
+cp .env.example .env         # 填入 GEMINI_API_KEY 或 OPENAI_API_KEY（擇一即可）
+bash setup_mac.sh            # 安裝套件 + 設定每日排程 + 首次抓取
 ```
 
-- 要抓哪些关键字：编辑 `keywords.txt`。
-- 还没真正抓取前，看板会显示 `data/demo.db` 示范数据（最后一天是真实价格，前 6 天是模拟的）。
-- 日志在 `logs/`，价格历史在 `data/prices.db`。
-
-## 安装（手动）
-
+### 1. 產出今日「多平台 AI 省錢懶人包」
 ```bash
-cd tw-price-compare
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+source .venv/bin/activate
+python daily_digest.py                     # 自動偵測 Gemini / OpenAI API
+python daily_digest.py --provider gemini   # 指定使用 Gemini API (gemini-2.5-flash)
+python daily_digest.py --provider openai   # 指定使用 OpenAI API (gpt-4o-mini)
+python daily_digest.py --notify            # 產出後同時推播至 LINE / Telegram
 ```
 
-## 使用
+產出檔案：
+- `docs/index.html`：最新一期手機版暖色報紙風懶人包（含分類 Tab、平台篩選、過往刊期切換、分潤宣告）
+- `docs/archive/YYYY-MM-DD.html`：每日歷史刊期永久存檔
+- `output/line_digest_YYYYMMDD.txt`：每日 19:00 LINE 社群推播文案
+- `output/threads_post_YYYYMMDD.txt`：Threads 同步導流文案
 
+> **免費發佈成公開網頁**：在 GitHub Repo 設定 **Settings → Pages → Source: Deploy from a branch (`main` / `/docs`)**，每天跑完 `daily_digest.py` 推上 GitHub 即自動更新公開網址！
+
+---
+
+### 2. 電商跨平台比價（5 大平台）
 ```bash
-python compare.py 氣炸鍋                         # 关键字请用繁体
+python compare.py 氣炸鍋                                     # 關鍵字請用繁體
 python compare.py 氣炸鍋 "Dyson V12" 除濕機 --pages 2
-python compare.py 氣炸鍋 --platforms pchome momo  # 只抓指定平台
-python compare.py 氣炸鍋 --no-ads                 # 排除广告商品
-python compare.py --keywords-file keywords.txt   # 抓清单里的全部关键字（会写入 data/prices.db）
-python compare.py 氣炸鍋 --excel                  # 另外输出 Excel
-python tests/test_offline.py                     # 离线测试（不联网）
+python compare.py 氣炸鍋 --platforms pchome momo yahoo etmall
+python compare.py --keywords-file keywords.txt --excel       # 寫入 data/prices.db + 輸出 Excel
+streamlit run dashboard.py                                   # 開啟分析看板 http://localhost:8501
 ```
 
-每次执行都会写入 `data/prices.db`；加 `--excel` 会另外输出 `output/比价_日期时间.xlsx`，共三张表：
+---
 
-- **比价结果**：跨平台同款商品，按价差% 排序。价差 ≥ 15% 的会标色。
-- **全部商品**：所有抓到的原始数据。
-- **说明**：各栏位的定义和注意事项。
+### 3. 支援的情報與比價平台
 
-## 设置（config.json）
-
-- `commission_rates`：各平台的佣金率。**目前是示例值 3%**，请改成你在联盟后台看到的实际分类费率。
-- `shopee.app_id` / `secret`：申请「蝦皮分潤計畫」后，在后台的 Open API 页面取得。没填就跳过虾皮。
-
-## 各平台的抓取方式
-
-| 平台 | 方式 | 稳定度 |
+| 類型 | 平台 | 說明 |
 |---|---|---|
-| PChome | 官方搜索 JSON 接口 | 高 |
-| momo | 解析搜索页里内嵌的 Next.js 数据（goodsInfoList） | 中，改版就要更新解析方式 |
-| Yahoo | 解析搜索页里的 `isoredux-data` JSON | 中 |
-| 虾皮 | 联盟官方 GraphQL API（需要 AppID） | 高，返回的链接已经带联盟追踪 |
+| 電商比價 | **PChome 24h** | 官方搜尋 JSON API |
+| 電商比價 | **momo 購物網** | 解析 Next.js `goodsInfoList` |
+| 電商比價 | **Yahoo 購物中心** | 解析 `isoredux-data` JSON |
+| 電商比價 | **ETMall 東森購物** | 官方搜尋 JSON API（新增） |
+| 電商比價 | **Shopee 蝦皮** | 聯盟官方 GraphQL API（需 AppID/Secret） |
+| 優惠情報 | **PTT Lifeismoney（省錢板）** | 抓 `[情報]` 並依推文熱度抓正文條件與原連結 |
+| 優惠情報 | **PTT fastfood / CVS** | 速食優惠碼、超商買一送一情報 |
+| 優惠情報 | **PChome 24h 限時瘋搶** | 官方 Onsale JSON API（含折數與截止時間） |
+| 優惠情報 | **台灣媒體優惠快訊（RSS）** | 超商、速食、百貨點數、全聯／酷澎新聞優惠 |
+| 優惠情報 | **電商比價低價庫** | 自動撈出本機追蹤的跨平台大價差與歷史新低 |
+| 優惠情報 | **社群收件匣（`data/inbox.txt`）** | 手動貼入 Threads（脆）或 LINE 省錢群爆料，AI 一併整合 |
 
-## 注意
+---
 
-- 每次请求之间默认间隔 1.5 秒。请保持低频率，不要并发大量请求。
-- 同款比对规则：先比型号（如 AF-205、NA231），没有型号时再比商品名相似度和容量。发布前请人工抽查。
-- 抓到的是搜索页价格，不包含折价券、会员价和信用卡回馈。
-- momo、PChome、Yahoo 的联盟推广链接要去各自的联盟计划（或联盟网络）后台生成，再替换掉「链接」栏。
+### 4. 設定檔說明
+- **`.env`**（已被 `.gitignore` 排除，絕不進 Git）：填寫 `GEMINI_API_KEY`、`OPENAI_API_KEY`，以及選填的 `LINE_CHANNEL_ACCESS_TOKEN` / `TELEGRAM_BOT_TOKEN`。
+- **`config.json`**：
+  - `ai`：指定 `provider`（`auto` / `gemini` / `openai`）、模型名稱與收錄上限。
+  - `deal_sources`：自由開關各情報平台與抓取頁數。
+  - `affiliate`：填入聯盟追蹤深層連結模板（支援 `{url}` 與 `{url_encoded}`），產出懶人包時自動轉為分潤連結。
+  - `commission_rates`：各平台實際分類佣金率。
+
+---
+
+### 5. 離線測試
+```bash
+python tests/test_offline.py   # 5 家電商解析與比價流程測試
+python tests/test_digest.py    # 多平台情報蒐集、Gemini/OpenAI 呼叫、轉鏈與特刊網頁測試
+```

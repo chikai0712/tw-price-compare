@@ -17,6 +17,7 @@ def fake_get(url, **kw):
     if "pchome" in url: return Resp((F/"pchome.json").read_text(encoding="utf-8"))
     if "momoshop" in url: return Resp((F/"momo.html").read_text(encoding="utf-8"))
     if "yahoo" in url: return Resp((F/"yahoo.html").read_text(encoding="utf-8"))
+    if "etmall" in url: return Resp((F/"etmall.json").read_text(encoding="utf-8"))
     raise AssertionError(url)
 
 def fake_post(url, data=None, headers=None, **kw):
@@ -29,12 +30,14 @@ def run():
          mock.patch.object(scrapers.requests, "post", fake_post), \
          mock.patch.object(scrapers.time, "sleep", lambda s: None):
         p = scrapers.search_pchome("氣炸鍋"); m = scrapers.search_momo("氣炸鍋")
-        y = scrapers.search_yahoo("氣炸鍋"); s = scrapers.search_shopee("氣炸鍋", "test", "secret")
+        y = scrapers.search_yahoo("氣炸鍋"); e = scrapers.search_etmall("氣炸鍋")
+        s = scrapers.search_shopee("氣炸鍋", "test", "secret")
         assert len(p) == 12 and p[1]["price"] == 891 and p[1]["url"].endswith("DMAGQB-A900J546J")
         assert len(m) == 10 and m[0]["price"] == 891 and m[0]["list_price"] == 1480 and m[0]["is_ad"] and m[2]["reviews"] == 1194
         assert len(y) == 10 and y[0]["price"] == 4111
+        assert len(e) == 2 and e[0]["price"] == 1899 and e[0]["url"] == "https://www.etmall.com.tw/i/7580804" and e[1]["is_ad"]
         assert len(s) == 1 and s[0]["commission_rate"] == 0.05
-        print("parsers ok:", len(p), len(m), len(y), len(s))
+        print("parsers ok:", len(p), len(m), len(y), len(e), len(s))
 
         import tempfile
         cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
