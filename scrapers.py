@@ -154,6 +154,51 @@ def parse_yahoo(html):
     return rows
 
 
+# ---------------------------------------------------------------- ETMall 東森購物
+def search_etmall(keyword, pages=1):
+    out = []
+    for page in range(pages):
+        url = ("https://www.etmall.com.tw/Search/Get?"
+               + urllib.parse.urlencode({"Keyword": keyword, "Page": page}))
+        data = _get(url).json()
+        got = parse_etmall(data)
+        out += got
+        total_pages = int(((data.get("SearchProductResult") or {}).get("totalPages")) or 1)
+        if page + 1 >= total_pages or not got:
+            break
+        time.sleep(1.5)
+    return out
+
+
+def parse_etmall(data):
+    prods = ((data.get("SearchProductResult") or {}).get("products")) or []
+    rows = []
+    for p in prods:
+        pid = p.get("id")
+        if pid is None:
+            continue
+        link = p.get("pageLink") or f"/i/{pid}"
+        if link.startswith("/"):
+            link = "https://www.etmall.com.tw" + link
+        img = p.get("imageUrl") or ""
+        if img.startswith("//"):
+            img = "https:" + img
+        rows.append({
+            "platform": "ETMall",
+            "item_id": str(pid),
+            "name": (p.get("title") or "").strip(),
+            "price": _num(p.get("finalPrice")),
+            "list_price": _num(p.get("marketingPrice")),
+            "rating": None,
+            "reviews": None,
+            "sales_text": " / ".join(p.get("productTags") or []),
+            "url": link,
+            "image": img,
+            "is_ad": bool(p.get("advertisementId")),
+        })
+    return rows
+
+
 # ---------------------------------------------------------------- 虾皮（联盟官方 API）
 # 虾皮反爬严格，不建议直接爬页面。申请「蝦皮分潤計畫」后在后台拿 AppID / Secret：
 # https://affiliate.shopee.tw/

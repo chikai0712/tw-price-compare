@@ -9,6 +9,7 @@ __pycache__/
 # Runtime data & logs
 data/
 logs/
+output/
 *.db
 *.sqlite
 *.sqlite3
